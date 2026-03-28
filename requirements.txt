@@ -1,0 +1,6 @@
+Flask
+boto3
+serverless-wsgi
+Werkzeug==3.0.3
+botocore
+mangum

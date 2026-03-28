@@ -1,0 +1,42 @@
+service: flask-serverless
+
+provider:
+  name: aws
+  runtime: python3.12
+  region: ap-south-1
+  environment:
+    CUSTOMERS_TABLE: Customer   # ✅ Make sure matches your actual DynamoDB table name
+    ORDERS_TABLE: Orders
+    PRODUCTS_TABLE: Products
+
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:Scan
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+            - dynamodb:UpdateItem
+            - dynamodb:DeleteItem
+          Resource:
+            - arn:aws:dynamodb:ap-south-1:652286699938:table/Customer
+            - arn:aws:dynamodb:ap-south-1:652286699938:table/Orders
+            - arn:aws:dynamodb:ap-south-1:652286699938:table/Products
+
+functions:
+  app:
+    handler: wsgi_handler.handler
+    events:
+      - httpApi: '*'
+
+plugins:
+  - serverless-wsgi
+  - serverless-python-requirements
+
+custom:
+  wsgi:
+    app: app.app
+    packRequirements: false
+  pythonRequirements:
+    dockerizePip: non-linux
